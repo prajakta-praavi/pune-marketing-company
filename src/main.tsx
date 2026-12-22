@@ -541,7 +541,7 @@ function Article({ p }: { p: Post }) {
     { scrollYProgress } = useScroll(),
     service = p.section === services;
   useEffect(() => {
-    api("view", { id: p.id }).catch(() => {});
+    if (!import.meta.env.STATIC_EDITION) api("view", { id: p.id }).catch(() => {});
   }, [p.id]);
   const titles: string[] = [],
     html = p.body.replace(/<h2>(.*?)<\/h2>/g, (_, t) => {
@@ -773,10 +773,18 @@ export function Public() {
         .then(set)
         .catch(() => fail(true));
     load();
+    if (import.meta.env.STATIC_EDITION) return;
     const timer = setInterval(load, 60000);
     return () => clearInterval(timer);
   }, []);
   const ga = data?.site["ga"];
+  useEffect(() => {
+    if (!data || !import.meta.env.STATIC_EDITION) return;
+    const title =
+      data.posts.find((p) => path(p) === location.pathname)?.title ||
+      nav.find((s) => link(s) === location.pathname);
+    document.title = title ? title + " | " + brand : brand;
+  }, [data]);
   useEffect(() => {
     if (ga && /^G-[A-Z0-9]+$/.test(ga)) {
       const script = document.createElement("script");
@@ -831,7 +839,13 @@ createRoot(document.getElementById("root")!).render(
           path="/admin"
           element={
             <Suspense fallback="Loading…">
-              <Admin />
+              {import.meta.env.STATIC_EDITION ? (
+                <div className="info">
+                  Admin requires the connected editorial server. <a href="/">Return home</a>
+                </div>
+              ) : (
+                <Admin />
+              )}
             </Suspense>
           }
         />

@@ -5,7 +5,7 @@ export const Context = createContext<{ posts: Post[]; site: Site }>({ posts: [],
 export const useFeed = () => useContext(Context);
 export async function api(url: string, data?: unknown) {
   const res = await fetch(
-    "/api/" + url,
+    import.meta.env.STATIC_EDITION && url === "feed" ? "/edition.json" : "/api/" + url,
     data
       ? {
           method: "POST",

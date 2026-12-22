@@ -38,6 +38,13 @@ export function Form({ type = "Inquiries", service = "" }) {
     story = type === "Submissions",
     letter = type === "Newsletter";
   const [status, set] = useState("");
+  if (import.meta.env.STATIC_EDITION)
+    return (
+      <p role="status">
+        {letter ? "Newsletter signup" : story ? "Story submissions" : "Online inquiries"}{" "}
+        temporarily unavailable in this demo edition.
+      </p>
+    );
   return (
     <form
       className={letter ? "letter" : "form"}
